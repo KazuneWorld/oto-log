@@ -92,4 +92,55 @@ public class UserService {
 
         userMapper.update(user);
     }
+
+    public String updateAccount(
+        String loginUserId,
+        String username,
+        String email,
+        String loginid,
+        String currentPassword,
+        String newPassword,
+        String passwordConfirm) {
+
+        // ログイン中のユーザー情報を取得
+        User currentUser = userMapper.findById(loginUserId);
+
+        // 現在のパスワードが正しいか確認
+        if (!passwordEncoder.matches(
+                currentPassword,
+                currentUser.getUserPassHash())) {
+
+            return "現在のパスワードが正しくありません。";
+        }
+
+        // 新しいパスワードと確認用パスワードの一致チェック
+        if (!newPassword.equals(passwordConfirm)) {
+
+            return "新しいパスワードが一致しません。";
+        }
+
+        // ログインIDの重複チェック（自分自身は除外）
+        if (!loginid.equals(currentUser.getUserLoginId())
+                && isLoginIdTaken(loginid)) {
+
+            return "このログインIDは既に使用されています。";
+        }
+
+        // 変更するユーザー情報を設定
+        currentUser.setUserNickname(username);
+        currentUser.setUserLoginId(loginid);
+        currentUser.setUserEmail(email);
+
+        // 新しいパスワードが入力されている場合だけ変更
+        boolean changePassword =
+               newPassword != null && !newPassword.isBlank();
+
+        if (changePassword) {
+            currentUser.setUserPass(newPassword);
+        }
+
+        // DBを更新
+        update(currentUser, changePassword);
+        return null;
+    }
 }
