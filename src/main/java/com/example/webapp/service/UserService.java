@@ -129,6 +129,13 @@ public class UserService {
             return "このログインIDは既に使用されています。";
         }
 
+        // メールアドレスの重複チェック（自分自身は除外）
+        if (!email.equals(currentUser.getUserEmail())
+                && isEmailTaken(email)) {
+
+            return "このメールアドレスは既に使用されています。";
+        }
+
         // 変更するユーザー情報を設定
         currentUser.setUserNickname(username);
         currentUser.setUserLoginId(loginid);
