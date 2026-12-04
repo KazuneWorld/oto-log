@@ -2,7 +2,6 @@ package com.example.webapp.controller;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +16,6 @@ import com.example.webapp.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 
 
-
 // UserController
 @Controller
 public class UserController {
@@ -27,11 +25,7 @@ public class UserController {
 
     @Autowired
     private AuthService authService;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
     
-
     //最初の画面
     @GetMapping("/")
     public String index(HttpServletRequest request) {
