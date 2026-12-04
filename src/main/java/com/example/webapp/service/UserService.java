@@ -71,4 +71,82 @@ public class UserService {
         } while (userMapper.existsByFriendCode(friendCode));
         return friendCode;
     }
+
+    // ログインIDまたはメールアドレスからユーザー情報を取得
+    public User findByLoginValue(String loginValue) {
+        return userMapper.findByLoginValue(loginValue);
+    }
+
+    // 内部ユーザーIDからユーザー情報を取得
+    public User findById(String userId) {   
+        return userMapper.findById(userId);
+    }
+
+    // ユーザー情報変更
+    public void update(User user, boolean changePassword) {
+        if (changePassword) {
+            user.setUserPass(passwordEncoder.encode(user.getUserPass()));
+        } else {
+            user.setUserPass(user.getUserPassHash());
+        }
+
+        userMapper.update(user);
+    }
+
+    public String updateAccount(
+        String loginUserId,
+        String username,
+        String email,
+        String loginid,
+        String currentPassword,
+        String newPassword,
+        String passwordConfirm) {
+
+        // ログイン中のユーザー情報を取得
+        User currentUser = userMapper.findById(loginUserId);
+
+        // パスワードを変更する場合のみ現在のパスワードを確認
+        boolean changePassword =
+                newPassword != null && !newPassword.isBlank();
+        if (changePassword && (currentPassword == null || currentPassword.isBlank()
+                || !passwordEncoder.matches(
+                        currentPassword,
+                        currentUser.getUserPassHash()))) {
+
+            return "現在のパスワードが正しくありません。";
+        }
+
+        // 新しいパスワードを入力した場合のみ確認用パスワードと照合
+        if (changePassword && !newPassword.equals(passwordConfirm)) {
+
+            return "新しいパスワードが一致しません。";
+        }
+
+        // ログインIDの重複チェック（自分自身は除外）
+        if (!loginid.equals(currentUser.getUserLoginId())
+                && isLoginIdTaken(loginid)) {
+
+            return "このログインIDは既に使用されています。";
+        }
+
+        // メールアドレスの重複チェック（自分自身は除外）
+        if (!email.equals(currentUser.getUserEmail())
+                && isEmailTaken(email)) {
+
+            return "このメールアドレスは既に使用されています。";
+        }
+
+        // 変更するユーザー情報を設定
+        currentUser.setUserNickname(username);
+        currentUser.setUserLoginId(loginid);
+        currentUser.setUserEmail(email);
+
+        if (changePassword) {
+            currentUser.setUserPass(newPassword);
+        }
+
+        // DBを更新
+        update(currentUser, changePassword);
+        return null;
+    }
 }

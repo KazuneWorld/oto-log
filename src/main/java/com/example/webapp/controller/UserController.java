@@ -25,7 +25,7 @@ public class UserController {
 
     @Autowired
     private AuthService authService;
-
+    
     //最初の画面
     @GetMapping("/")
     public String index(HttpServletRequest request) {
@@ -103,14 +103,81 @@ public class UserController {
 
     // 設定画面
     @GetMapping("/settings")
-    public String settings() {
+    public String settings(HttpServletRequest request, Model model) {
+
+        if (request.getUserPrincipal() == null) {
+           return "redirect:/user/login";
+        }
+
+        String userId = request.getUserPrincipal().getName();
+        User user = userService.findById(userId);
+
+        if (user == null) {
+            return "redirect:/user/login";
+        }
+
+        model.addAttribute("user", user);
+
         return "user/settings";
     }
 
-    //ユーザー情報変更画面
+    // ユーザー情報変更画面
     @GetMapping("/settings/account")
-    public String settingAccounts() {
+    public String settingAccountsFrom(HttpServletRequest request, Model model) {
+
+        if (request.getUserPrincipal() == null) {
+            return "redirect:/user/login";
+        }
+
+        String userId = request.getUserPrincipal().getName();
+        User user = userService.findById(userId);
+
+        if (user == null) {
+            return "redirect:/user/login";
+        }
+
+        model.addAttribute("user", user);
+
         return "user/setting-accounts";
     }
 
+    // ユーザー情報変更処理
+    @PostMapping("/user/settings")
+    public String settingAccount(
+            @RequestParam String username,
+            @RequestParam String loginid,
+            @RequestParam String email,
+            @RequestParam(required = false) String currentPassword,
+            @RequestParam(required = false) String newPassword,
+            @RequestParam(required = false) String passwordConfirm,
+            HttpServletRequest request,
+            Model model) {
+
+        // ログイン中のユーザーIDを取得
+        String loginUserId = request.getUserPrincipal().getName();
+
+        // ユーザー情報変更処理をServiceに依頼
+        String errorMessage = userService.updateAccount(
+                loginUserId,
+                username,
+                email,
+                loginid,
+                currentPassword,
+                newPassword,
+                passwordConfirm
+        );
+
+        // エラーがある場合
+        if (errorMessage != null) {
+            User currentUser = userService.findById(loginUserId);
+
+            model.addAttribute("errorMessage", errorMessage);
+            model.addAttribute("user", currentUser);
+
+            return "user/setting-accounts";
+        }
+
+        // 変更成功
+        return "redirect:/settings";
+    }
 }
