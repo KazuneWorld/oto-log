@@ -147,9 +147,9 @@ public class UserController {
             @RequestParam String username,
             @RequestParam String loginid,
             @RequestParam String email,
-            @RequestParam String currentPassword,
-            @RequestParam String newPassword,
-            @RequestParam String passwordConfirm,
+            @RequestParam(required = false) String currentPassword,
+            @RequestParam(required = false) String newPassword,
+            @RequestParam(required = false) String passwordConfirm,
             HttpServletRequest request,
             Model model) {
 

@@ -105,16 +105,19 @@ public class UserService {
         // ログイン中のユーザー情報を取得
         User currentUser = userMapper.findById(loginUserId);
 
-        // 現在のパスワードが正しいか確認
-        if (!passwordEncoder.matches(
-                currentPassword,
-                currentUser.getUserPassHash())) {
+        // パスワードを変更する場合のみ現在のパスワードを確認
+        boolean changePassword =
+                newPassword != null && !newPassword.isBlank();
+        if (changePassword && (currentPassword == null || currentPassword.isBlank()
+                || !passwordEncoder.matches(
+                        currentPassword,
+                        currentUser.getUserPassHash()))) {
 
             return "現在のパスワードが正しくありません。";
         }
 
-        // 新しいパスワードと確認用パスワードの一致チェック
-        if (!newPassword.equals(passwordConfirm)) {
+        // 新しいパスワードを入力した場合のみ確認用パスワードと照合
+        if (changePassword && !newPassword.equals(passwordConfirm)) {
 
             return "新しいパスワードが一致しません。";
         }
@@ -130,10 +133,6 @@ public class UserService {
         currentUser.setUserNickname(username);
         currentUser.setUserLoginId(loginid);
         currentUser.setUserEmail(email);
-
-        // 新しいパスワードが入力されている場合だけ変更
-        boolean changePassword =
-               newPassword != null && !newPassword.isBlank();
 
         if (changePassword) {
             currentUser.setUserPass(newPassword);

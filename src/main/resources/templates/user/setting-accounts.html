@@ -28,9 +28,9 @@
         <input type="email" id="email" name="email" 
             th:value="${user.userEmail}" required>
 
-        <label for="password"><span class="required">＊</span>現在のパスワード:</label>
+        <label for="password">現在のパスワード（パスワード変更の場合のみ）:</label>
         <input type="password" id="password" 
-            name="currentPassword" required>
+            name="currentPassword">
 
         <label for="newpassword">新しいパスワード:</label>
         <input type="password" id="newpassword" 
