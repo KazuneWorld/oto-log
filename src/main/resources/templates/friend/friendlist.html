@@ -11,8 +11,34 @@
 <body>
     <!-- ヘッダー部分を読み込む -->
     <div th:replace="~{header :: header}"></div>
+    
+    <h1>フレンド一覧</h1>
+    <!-- ==========フレンド表示エリア========== -->
+    <!-- ==========フレンドがいない場合========== -->
+    <div id="friend-browse-section" th:if="${#lists.isEmpty(friends)}">
+        <p>フレンドがいません</p>
+        <a th:href="@{/friend/add}">フレンドを追加する</a>
+    </div>
 
+    <!-- ==========フレンドがいる場合========== -->
+    <div th:unless="${#lists.isEmpty(friends)}">
+        <div th:each="friend : ${friends}">
+            <img th:src="${friend.userIcon}" alt="フレンドアイコン">
+            <p th:text="${friend.userNickname}"></p>
 
+            <button type="button"
+                th:onclick="|location.href='/friend/' + this.dataset.userid|"
+                th:data-userid="${friend.userId}">
+                詳細
+            </button>
+
+            <button type="button"
+                th:onclick="|location.href='/friend/remove/' + this.dataset.relationid|"
+                th:data-relationid="${friend.friendRelationId}">
+                フレンド解除
+            </button>
+        </div>
+    </div>
 
     <!-- フッター部分を読み込む -->
     <div th:replace="~{footer :: footer}"></div>
