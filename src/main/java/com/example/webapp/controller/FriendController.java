@@ -8,17 +8,20 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.example.webapp.entity.Notification;
+import com.example.webapp.entity.Friend;
 import com.example.webapp.service.NotificationService;
-
+import com.example.webapp.service.FriendService;
 
 
 @Controller 
 public class FriendController {
 
     private final NotificationService notificationService;
-    
-    public FriendController(NotificationService notificationService) {
+    private final FriendService friendService;
+
+    public FriendController(NotificationService notificationService, FriendService friendService) {
         this.notificationService = notificationService;
+        this.friendService = friendService;
     }
 
     //フレンド承認画面
@@ -46,6 +49,19 @@ public class FriendController {
         // 一覧を開いた時点までの通知をすべて既読にしたので、このページのバッジは 0 に上書きする
         model.addAttribute("unreadNotificationCount", 0);
         return "friend/notifications";
+    }
+
+     // フレンド一覧画面
+    @GetMapping("/friendlist")
+    public String friendlist(Model model, Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        List<Friend> friends = friendService.getFriendList(userId);
+
+        model.addAttribute("friends", friends);
+
+        return "friend/friendlist";
     }
     
 }
