@@ -23,20 +23,14 @@
     <!-- ==========フレンドがいる場合========== -->
     <div th:unless="${#lists.isEmpty(friends)}">
         <div th:each="friend : ${friends}">
-            <img th:src="${friend.userIcon}" alt="フレンドアイコン">
-            <p th:text="${friend.userNickname}"></p>
+            <a th:href="@{/{userId}(userId=${friend.userId})}">
+                <img th:src="${friend.userIcon != null} ? @{|/images/usericons/${friend.userIcon}|} : @{/images/defaulticon.png}" alt="フレンドアイコン">
+                <p th:text="${friend.userNickname}"></p>
+            </a>
 
-            <button type="button"
-                th:onclick="|location.href='/friend/' + this.dataset.userid|"
-                th:data-userid="${friend.userId}">
-                詳細
-            </button>
-
-            <button type="button"
-                th:onclick="|location.href='/friend/remove/' + this.dataset.relationid|"
-                th:data-relationid="${friend.friendRelationId}">
-                フレンド解除
-            </button>
+            <form th:action="@{/friend/remove/{relationId}(relationId=${friend.friendRelationId})}" method="post">
+                <button type="submit">フレンド解除</button>
+            </form>
         </div>
     </div>
 
